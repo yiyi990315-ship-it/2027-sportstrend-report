@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2027 SS 感官美学趋势罗盘</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #FAFAFA; /* 米白背景 */
+            color: #4A5568;
+        }
+        
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        
+        /* 配色定义：感官美学 (Sage & Terracotta) */
+        .bg-compass-header { background: linear-gradient(135deg, #F0F4F2 0%, #8DA39920 100%); }
+        .bg-report-header { background: linear-gradient(180deg, #E09F7D20 0%, #FAFAFA 100%); }
+        
+        /* 动画 */
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Tab 样式 - 鼠尾草绿 */
+        .tab-active { background-color: white; color: #8DA399; box-shadow: 0 2px 4px rgba(141, 163, 153, 0.15); font-weight: 600; border: 1px solid #8DA399; }
+        .tab-inactive { color: #A0AEC0; background-color: transparent; }
+        .tab-inactive:hover { color: #8DA399; }
+
+        /* 衬线字体用于标题，增加人文感 */
+        .font-serif-sc { font-family: 'Noto Serif SC', serif; }
+        
+        /* 卡片柔和阴影 */
+        .card-shadow { box-shadow: 0 4px 20px -2px rgba(74, 85, 104, 0.05); }
+
+        /* =========================================
+           🖨️ 打印/导出 PDF 专用样式设置
+           ========================================= */
+        @media print {
+            body {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                background-color: #FAFAFA !important;
+            }
+            nav, button, .no-print { display: none !important; }
+            @page { margin: 0.5cm; size: A4 portrait; }
+            .card-shadow { box-shadow: none !important; border: 1px solid #eee !important; }
+            main { padding: 0 !important; }
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- 顶部导航栏 -->
+    <nav class="sticky top-0 z-50 bg-[#FAFAFA]/90 backdrop-blur-md border-b border-[#E2E8F0]">
+        <div class="max-w-[1400px] mx-auto px-6 h-16 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-[#8DA399] text-white w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shadow-sm">
+                    <i class="fa-solid fa-leaf"></i>
+                </div>
+                <span class="font-bold text-[#2D3748] tracking-tight">趋势数据罗盘</span>
+            </div>
+            
+            <div class="flex bg-[#F0F4F2] p-1 rounded-lg">
+                <button onclick="switchTab('compass')" id="btn-compass" class="tab-active px-6 py-1.5 rounded-md text-sm transition-all duration-200">
+                    数据罗盘
+                </button>
+                <button onclick="switchTab('report')" id="btn-report" class="tab-inactive px-6 py-1.5 rounded-md text-sm transition-all duration-200">
+                    深度报告
+                </button>
+            </div>
+
+            <!-- 修复：添加 onclick -->
+            <button onclick="exportPDF()" class="bg-[#2D3748] hover:bg-[#8DA399] text-white px-5 py-2 rounded-lg text-sm font-medium transition shadow-sm flex items-center gap-2 cursor-pointer active:scale-95">
+                <i class="fa-solid fa-file-pdf"></i> 导出报告
+            </button>
+        </div>
+    </nav>
+
+    <!-- 页面容器 -->
+    <main class="flex-grow p-6 md:p-8 max-w-[1400px] mx-auto w-full">
+        
+        <!-- ================= VIEW 1: 四维数据罗盘 ================= -->
+        <div id="view-compass" class="fade-in block space-y-6">
+            
+            <!-- Hero Card -->
+            <div class="bg-compass-header rounded-[2rem] p-8 md:p-12 relative overflow-hidden card-shadow border border-[#8DA399]/30">
+                <div class="relative z-10 max-w-4xl">
+                    <div class="text-xs font-bold text-[#8DA399] uppercase tracking-wider mb-3">2027 SS 核心主题</div>
+                    <h1 class="text-4xl md:text-5xl font-serif-sc font-bold text-[#2D3748] mb-4 tracking-tight">
+                        Sensory Aesthetics & Bio-Minimalism
+                    </h1>
+                    <p class="text-[#4A5568]/80 text-lg mb-8 leading-relaxed max-w-2xl">
+                        从“硬核机能”向“疗愈体感”跃迁。消费者需求从高强度装备转向身心抚慰型产品，强调“第二层肌肤”体验与生物极简主义。
+                    </p>
+                    <div class="flex flex-wrap gap-3">
+                        <span class="bg-white px-4 py-2 rounded-full text-xs font-semibold text-[#8DA399] shadow-sm border border-[#8DA399]/20 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-[#8DA399]"></span> X轴: 内在感知
+                        </span>
+                        <span class="bg-white px-4 py-2 rounded-full text-xs font-semibold text-[#E09F7D] shadow-sm border border-[#E09F7D]/20 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-[#E09F7D]"></span> Y轴: 体感科技
+                        </span>
+                        <span class="bg-white px-4 py-2 rounded-full text-xs font-semibold text-[#A0AEC0] shadow-sm border border-[#A0AEC0]/20 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-[#A0AEC0]"></span> Z轴: 极简/仿生
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- 装饰图形 -->
+                <div class="absolute right-0 top-1/2 transform -translate-y-1/2 translate-x-20 hidden lg:flex items-center justify-center opacity-30">
+                    <div class="w-80 h-80 rounded-full bg-gradient-to-br from-[#8DA399]/20 to-transparent border border-[#8DA399]/10"></div>
+                </div>
+            </div>
+
+            <!-- Grid Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Card 1: Trend Keywords -->
+                <div class="bg-white rounded-[1.5rem] p-8 border border-[#F0F4F2] card-shadow hover:shadow-lg transition duration-300">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-[#8DA399]/10 text-[#8DA399] flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-arrow-trend-up"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-[#2D3748] text-lg">核心趋势增长 (YoY)</h3>
+                                <p class="text-xs text-gray-500">小红书搜索数据推演</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-plus text-[#E09F7D]"></i>
+                    </div>
+                    <div class="bg-[#F0F4F2]/50 rounded-2xl p-6 mb-4 border border-[#F0F4F2]">
+                        <h4 class="font-bold text-[#8DA399] mb-2 text-lg">美肤/体感科技 +210%</h4>
+                        <p class="text-sm text-gray-600 leading-relaxed mb-0">
+                            Bio-Minimalism（生物极简）增长 +180%，Second Skin（第二层肌肤）增长 +145%。
+                        </p>
+                    </div>
+                    <div class="flex gap-2 mt-4">
+                        <span class="bg-white border border-[#8DA399]/20 text-[10px] px-2 py-1 rounded text-[#8DA399] font-medium">#穿在身上的护肤品</span>
+                        <span class="bg-white border border-[#8DA399]/20 text-[10px] px-2 py-1 rounded text-[#8DA399] font-medium">#我的裸感穿搭</span>
+                    </div>
+                </div>
+
+                <!-- Card 2: Market Performance -->
+                <div class="bg-white rounded-[1.5rem] p-8 border border-[#F0F4F2] card-shadow hover:shadow-lg transition duration-300">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-[#E09F7D]/10 text-[#E09F7D] flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-chart-pie"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-[#2D3748] text-lg">市场销售表现</h3>
+                                <p class="text-xs text-gray-500">Q2 vs Q3</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-plus text-[#E09F7D]"></i>
+                    </div>
+                    <div class="bg-[#FFF5F0] rounded-2xl p-6 mb-4 border border-[#FFE8E0]">
+                        <h4 class="font-bold text-[#E09F7D] mb-2 text-lg">Q3 销售额 1.8亿元 (+40%)</h4>
+                        <p class="text-sm text-gray-600 leading-relaxed mb-0">
+                            “疗愈体感”类占比从Q2的28%提升至Q3的45%。美肤科技类在Q3销售额达0.756亿元。
+                        </p>
+                    </div>
+                    <div class="flex gap-2 mt-4">
+                        <span class="bg-white border border-[#E09F7D]/20 text-[10px] px-2 py-1 rounded text-[#E09F7D] font-medium">夏日养生挑战</span>
+                        <span class="bg-white border border-[#E09F7D]/20 text-[10px] px-2 py-1 rounded text-[#E09F7D] font-medium">七夕浪漫</span>
+                    </div>
+                </div>
+
+                <!-- Card 3: Consumer Insight -->
+                <div class="bg-white rounded-[1.5rem] p-8 border border-[#F0F4F2] card-shadow hover:shadow-lg transition duration-300">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-[#A0AEC0]/10 text-[#718096] flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-user-check"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-[#2D3748] text-lg">消费者画像</h3>
+                                <p class="text-xs text-gray-500">Holistic Wellness Seekers</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-plus text-[#A0AEC0]"></i>
+                    </div>
+                    <div class="bg-[#F7FAFC] rounded-2xl p-6 mb-4 border border-[#EDF2F7]">
+                        <h4 class="font-bold text-[#718096] mb-2 text-lg">25-35岁都市女性 (65%)</h4>
+                        <p class="text-sm text-gray-600 leading-relaxed mb-0">
+                            内在感知优先，追求 Body Longevity 和情绪稳定。价格接受度 ¥300-800，溢价源于科技理念。
+                        </p>
+                    </div>
+                    <div class="flex gap-2 mt-4">
+                        <span class="bg-white border border-gray-300 text-[10px] px-2 py-1 rounded text-gray-600 font-medium">拒绝闷热</span>
+                        <span class="bg-white border border-gray-300 text-[10px] px-2 py-1 rounded text-gray-600 font-medium">护肤功能</span>
+                    </div>
+                </div>
+
+                <!-- Card 4: Cultural Driver -->
+                <div class="bg-white rounded-[1.5rem] p-8 border border-[#F0F4F2] card-shadow hover:shadow-lg transition duration-300">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-[#8DA399]/20 text-[#8DA399] flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-calendar-day"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-[#2D3748] text-lg">节日与风俗驱动</h3>
+                                <p class="text-xs text-gray-500">端午 & 七夕</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-plus text-[#8DA399]"></i>
+                    </div>
+                    <div class="bg-[#F0F4F2]/50 rounded-2xl p-6 mb-4 border border-[#F0F4F2]">
+                        <h4 class="font-bold text-[#8DA399] mb-2 text-lg">从“自律”到“自愈”</h4>
+                        <p class="text-sm text-gray-600 leading-relaxed mb-0">
+                            端午养生文化推动“体感养生”搜索增35%；七夕浪漫户外活动推动 Restorative Zen 占比升至32%。
+                        </p>
+                    </div>
+                    <div class="flex gap-2 mt-4">
+                        <span class="bg-white border border-[#8DA399]/20 text-[10px] px-2 py-1 rounded text-[#8DA399] font-medium">中医调养</span>
+                        <span class="bg-white border border-[#8DA399]/20 text-[10px] px-2 py-1 rounded text-[#8DA399] font-medium">禅意冥想</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= VIEW 2: 深度报告 ================= -->
+        <div id="view-report" class="hidden fade-in space-y-8">
+            
+            <!-- Report Header -->
+            <div class="bg-report-header rounded-[2.5rem] p-12 md:p-16 text-center relative overflow-hidden">
+                <div class="absolute top-6 left-1/2 transform -translate-x-1/2">
+                    <span class="bg-[#8DA399] text-white px-4 py-1.5 rounded-full text-xs font-bold shadow-md tracking-wide">2027 SS 深度洞察</span>
+                </div>
+                <h2 class="text-5xl md:text-6xl font-serif-sc font-bold text-[#2D3748] mb-6 mt-8 leading-tight tracking-tight">
+                    从“硬核机能”<br><span class="text-[#E09F7D]">到“疗愈体感”</span>
+                </h2>
+                <p class="text-[#4A5568]/70 max-w-2xl mx-auto mb-10 text-lg font-medium">
+                    2027年春夏运动装趋势研究：感官美学与生物极简主义
+                </p>
+                <div class="flex justify-center flex-wrap gap-4 md:gap-8 text-xs font-medium text-[#8DA399] uppercase tracking-widest">
+                    <span><i class="fa-regular fa-calendar mr-2"></i> SS 2027</span>
+                    <span><i class="fa-solid fa-leaf mr-2"></i> Bio-Minimalism</span>
+                    <span><i class="fa-solid fa-heart mr-2"></i> Second Skin</span>
+                </div>
+            </div>
+
+            <!-- Summary Row -->
+            <div>
+                <div class="flex items-center gap-3 mb-6 pl-2">
+                    <div class="w-1.5 h-6 bg-[#8DA399] rounded-full"></div>
+                    <h3 class="font-bold text-xl text-[#2D3748]">趋势全景摘要</h3>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+                    <div class="bg-white p-6 rounded-2xl border border-[#F0F4F2] card-shadow">
+                        <div class="text-xs text-gray-400 mb-2">风格定义</div>
+                        <div class="font-bold text-[#2D3748] mb-1 text-lg">感官美学</div>
+                        <div class="text-xs text-gray-500">生物极简 / 复原禅意</div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-[#F0F4F2] card-shadow">
+                        <div class="text-xs text-gray-400 mb-2">热度飙升</div>
+                        <div class="font-bold text-[#8DA399] text-lg mb-1">+210%</div>
+                        <div class="text-xs text-gray-500">美肤/体感科技搜索</div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-[#F0F4F2] card-shadow">
+                        <div class="text-xs text-gray-400 mb-2">核心驱动</div>
+                        <div class="font-bold text-[#E09F7D] text-lg mb-1">内在感知</div>
+                        <div class="text-xs text-gray-500">从自律转向自愈</div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-[#F0F4F2] card-shadow">
+                        <div class="text-xs text-gray-400 mb-2">高潜单品</div>
+                        <div class="font-bold text-[#A0AEC0] text-lg mb-1">微透视罩衫</div>
+                        <div class="text-xs text-gray-500">解决瑜伽出街痛点</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Market Trend (3 Styles) -->
+            <div>
+                <div class="flex items-center gap-3 mb-6 pl-2">
+                    <div class="w-8 h-8 rounded-full bg-[#8DA399]/10 text-[#8DA399] flex items-center justify-center">
+                        <i class="fa-solid fa-layer-group text-sm"></i>
+                    </div>
+                    <h3 class="font-bold text-xl text-[#2D3748]">三大核心趋势深度拆解</h3>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Style 1 -->
+                    <div class="bg-white p-6 rounded-[1.5rem] border-t-4 border-[#E09F7D] card-shadow">
+                        <h4 class="font-bold text-lg mb-3">Second Skin (第二层肌肤)</h4>
+                        <p class="text-xs text-gray-500 mb-4">极致裸感与“零压”哲学</p>
+                        <ul class="space-y-3 text-sm text-gray-600">
+                            <li><i class="fa-solid fa-check text-[#E09F7D] mr-2"></i> 无缝针织：一片式成型</li>
+                            <li><i class="fa-solid fa-check text-[#E09F7D] mr-2"></i> 哑光质感：类似肌肤触感</li>
+                            <li><i class="fa-solid fa-check text-[#E09F7D] mr-2"></i> 美肤微胶囊：穿衣护肤</li>
+                        </ul>
+                    </div>
+                    <!-- Style 2 -->
+                    <div class="bg-white p-6 rounded-[1.5rem] border-t-4 border-[#8DA399] card-shadow">
+                        <h4 class="font-bold text-lg mb-3">Restorative Zen (复原禅意)</h4>
+                        <p class="text-xs text-gray-500 mb-4">情绪价值的视觉化</p>
+                        <ul class="space-y-3 text-sm text-gray-600">
+                            <li><i class="fa-solid fa-check text-[#8DA399] mr-2"></i> 色彩：鼠尾草绿、暖陶土色</li>
+                            <li><i class="fa-solid fa-check text-[#8DA399] mr-2"></i> 符号：微透视肌理</li>
+                            <li><i class="fa-solid fa-check text-[#8DA399] mr-2"></i> 场景：Yoga、Pilates、冥想</li>
+                        </ul>
+                    </div>
+                    <!-- Style 3 -->
+                    <div class="bg-white p-6 rounded-[1.5rem] border-t-4 border-[#A0AEC0] card-shadow">
+                        <h4 class="font-bold text-lg mb-3">Bio-Minimalism (生物极简)</h4>
+                        <p class="text-xs text-gray-500 mb-4">科技与自然的共生</p>
+                        <ul class="space-y-3 text-sm text-gray-600">
+                            <li><i class="fa-solid fa-check text-[#A0AEC0] mr-2"></i> 仿生结构：透气孔洞</li>
+                            <li><i class="fa-solid fa-check text-[#A0AEC0] mr-2"></i> 体感科技：智能温控纤维</li>
+                            <li><i class="fa-solid fa-check text-[#A0AEC0] mr-2"></i> 极简剪裁：面料张力</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New Section: Consumers -->
+            <div>
+                <div class="flex items-center gap-3 mb-6 pl-2">
+                    <div class="w-8 h-8 rounded-full bg-[#A0AEC0]/10 text-[#718096] flex items-center justify-center">
+                        <i class="fa-solid fa-users-viewfinder text-sm"></i>
+                    </div>
+                    <h3 class="font-bold text-xl text-[#2D3748]">消费者画像与行为洞察</h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Left: Core Crowd -->
+                    <div class="bg-white p-8 rounded-[1.5rem] card-shadow border border-[#F0F4F2]">
+                        <h4 class="font-bold text-lg mb-4 text-[#8DA399] flex items-center">
+                            <i class="fa-solid fa-user-tag mr-2"></i> 核心人群
+                        </h4>
+                        <ul class="space-y-4">
+                            <li class="pb-3 border-b border-[#F0F4F2]">
+                                <span class="font-bold text-[#2D3748] block mb-1">Holistic Wellness Seekers</span>
+                                <p class="text-xs text-gray-500">25-35岁都市女性 (65%)。内在感知优先，追求 Body Longevity 和情绪稳定。</p>
+                            </li>
+                            <li>
+                                <span class="font-bold text-[#2D3748] block mb-1">价格接受度</span>
+                                <p class="text-xs text-gray-500">¥300-800，溢价源于科技理念（美肤/体感）。</p>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Right: Pain Points -->
+                    <div class="bg-white p-8 rounded-[1.5rem] card-shadow border border-[#F0F4F2]">
+                        <h4 class="font-bold text-lg mb-4 text-[#E09F7D] flex items-center">
+                            <i class="fa-solid fa-heart-pulse mr-2"></i> 消费痛点与需求
+                        </h4>
+                        <div class="space-y-4">
+                            <div class="bg-[#FFF5F0] p-4 rounded-xl border border-[#E09F7D]/20">
+                                <span class="font-bold text-[#E09F7D] text-sm block mb-1">拒绝闷热</span>
+                                <p class="text-xs text-gray-600">Q3高温期占比45%的用户反馈面料成分关键，透气是刚需。</p>
+                            </div>
+                            <div class="bg-[#F0F4F2] p-4 rounded-xl border border-[#8DA399]/20">
+                                <span class="font-bold text-[#8DA399] text-sm block mb-1">护肤功能</span>
+                                <p class="text-xs text-gray-600">关注美肤微胶囊、防晒修复等“穿衣护肤”概念。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Strategy -->
+            <div>
+                <div class="flex items-center gap-3 mb-6 pl-2">
+                    <div class="w-8 h-8 rounded-full bg-[#E09F7D]/10 text-[#E09F7D] flex items-center justify-center">
+                        <i class="fa-solid fa-lightbulb text-sm"></i>
+                    </div>
+                    <h3 class="font-bold text-xl text-[#2D3748]">高潜单品与营销建议</h3>
+                </div>
+
+                <div class="bg-white rounded-[1.5rem] p-8 card-shadow border border-[#F0F4F2]">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="text-[#E09F7D] font-bold text-lg">🔥 重点推荐 A</span>
+                                <span class="text-xs bg-[#FFF5F0] text-[#E09F7D] px-2 py-1 rounded">Q3 销量占比 40%</span>
+                            </div>
+                            <h4 class="font-bold text-[#2D3748] mb-2">微透视肌理罩衫 (Sheer Cover-up)</h4>
+                            <p class="text-xs text-gray-600 leading-relaxed">
+                                解决瑜伽后出街痛点。天丝混纺凉感针织，落肩长袖，后背镂空。结合“晨练OOTD”推广。
+                            </p>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="text-[#8DA399] font-bold text-lg">🔥 重点推荐 B</span>
+                                <span class="text-xs bg-[#F0F4F2] text-[#8DA399] px-2 py-1 rounded">Q3 销量占比 32%</span>
+                            </div>
+                            <h4 class="font-bold text-[#2D3748] mb-2">毛巾布卫衣/短裤 (Terry Cloth Set)</h4>
+                            <p class="text-xs text-gray-600 leading-relaxed">
+                                吸湿功能契合度假风。有机棉毛巾布，柔软不勾丝。主打网球游泳场景，受七夕活动驱动。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Dark Card -->
+                    <div class="mt-8 bg-[#2D3748] rounded-xl p-6 md:p-8 text-white relative overflow-hidden">
+                        <div class="absolute right-0 top-0 w-48 h-48 bg-[#8DA399] rounded-full filter blur-[60px] opacity-20"></div>
+                        <div class="flex items-start gap-5 relative z-10">
+                            <div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-camera text-[#E09F7D] text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg mb-2 text-white">营销叙事：Somatic Visuals (体感视觉化)</h4>
+                                <p class="text-sm text-gray-300 leading-relaxed max-w-2xl">
+                                    拍摄手法摒弃“白瘦幼”，转而微距捕捉纹理与光影。自然光场景（如晨雾森林）互动率高20%。宣传“身体休息保养”，如“Bio-Minimalism，让皮肤与自然呼吸”。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Summary -->
+            <div class="bg-gradient-to-r from-[#F0F4F2] to-[#E09F7D]/10 rounded-[2rem] p-10 md:p-14 text-center">
+                <h2 class="text-2xl font-serif-sc font-bold text-[#2D3748] mb-4">总结：抓住“护肤科技”与“禅意美学”</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto mb-8 leading-relaxed">
+                    在节日期（如6月端午、8月七夕）发力，抓住微透视与体感面料，即可捕捉45%占比的疗愈消费增长机遇。
+                </p>
+                <!-- 修复：添加 onclick -->
+                <button onclick="exportPDF()" class="bg-[#2D3748] text-white px-8 py-3 rounded-full font-bold shadow-sm hover:bg-[#8DA399] transition flex items-center gap-2 mx-auto cursor-pointer active:scale-95">
+                    <i class="fa-regular fa-calendar-check"></i> 锁定 Q2-Q3 订货窗口
+                </button>
+            </div>
+
+        </div>
+
+    </main>
+
+    <script>
+        function switchTab(view) {
+            const compassView = document.getElementById('view-compass');
+            const reportView = document.getElementById('view-report');
+            const btnCompass = document.getElementById('btn-compass');
+            const btnReport = document.getElementById('btn-report');
+
+            if (view === 'compass') {
+                compassView.classList.remove('hidden');
+                reportView.classList.add('hidden');
+                btnCompass.className = 'tab-active px-6 py-1.5 rounded-md text-sm transition-all duration-200';
+                btnReport.className = 'tab-inactive px-6 py-1.5 rounded-md text-sm transition-all duration-200';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                compassView.classList.add('hidden');
+                reportView.classList.remove('hidden');
+                btnCompass.className = 'tab-inactive px-6 py-1.5 rounded-md text-sm transition-all duration-200';
+                btnReport.className = 'tab-active px-6 py-1.5 rounded-md text-sm transition-all duration-200';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // 导出 PDF 函数
+        function exportPDF() {
+            window.print();
+        }
+    </script>
+</body>
+</html>

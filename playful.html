@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2027 SS 玩味工业趋势罗盘</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #F8FAFC; /* 极冷灰白背景 */
+            color: #1E293B;
+        }
+        
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        
+        /* 配色定义：玩味工业 (Acid Lime & Cobalt Blue) */
+        .bg-compass-header { background: linear-gradient(135deg, #F1F5F9 0%, #CCFF0015 100%); }
+        .bg-report-header { background: linear-gradient(180deg, #0047AB10 0%, #F8FAFC 100%); }
+        
+        /* 动画 */
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Tab 样式 - 电光蓝/酸橙 */
+        .tab-active { background-color: white; color: #0047AB; box-shadow: 0 2px 4px rgba(0, 71, 171, 0.15); font-weight: 600; border: 1px solid #CCFF00; }
+        .tab-inactive { color: #64748B; background-color: transparent; }
+        .tab-inactive:hover { color: #0047AB; }
+
+        /* 机能感标题字体 */
+        .font-tech { font-family: 'Chakra Petch', sans-serif; }
+        
+        /* 卡片柔和阴影 */
+        .card-shadow { box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05); }
+
+        /* =========================================
+           🖨️ 打印/导出 PDF 专用样式设置
+           ========================================= */
+        @media print {
+            body {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                background-color: #F8FAFC !important;
+            }
+            nav, button, .no-print { display: none !important; }
+            @page { margin: 0.5cm; size: A4 portrait; }
+            .card-shadow { box-shadow: none !important; border: 1px solid #eee !important; }
+            main { padding: 0 !important; }
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- 顶部导航栏 -->
+    <nav class="sticky top-0 z-50 bg-[#F8FAFC]/90 backdrop-blur-md border-b border-gray-200">
+        <div class="max-w-[1400px] mx-auto px-6 h-16 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-[#0047AB] text-white w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shadow-sm">
+                    <i class="fa-solid fa-cube"></i>
+                </div>
+                <span class="font-bold text-[#1E293B] tracking-tight">趋势数据罗盘</span>
+            </div>
+            
+            <div class="flex bg-white p-1 rounded-lg border border-gray-100">
+                <button onclick="switchTab('compass')" id="btn-compass" class="tab-active px-6 py-1.5 rounded-md text-sm transition-all duration-200">
+                    数据罗盘
+                </button>
+                <button onclick="switchTab('report')" id="btn-report" class="tab-inactive px-6 py-1.5 rounded-md text-sm transition-all duration-200">
+                    深度报告
+                </button>
+            </div>
+
+            <!-- 修复：添加 onclick -->
+            <button onclick="exportPDF()" class="bg-[#1E293B] hover:bg-[#0047AB] text-white px-5 py-2 rounded-lg text-sm font-medium transition shadow-sm flex items-center gap-2 cursor-pointer active:scale-95">
+                <i class="fa-solid fa-file-pdf"></i> 导出报告
+            </button>
+        </div>
+    </nav>
+
+    <!-- 页面容器 -->
+    <main class="flex-grow p-6 md:p-8 max-w-[1400px] mx-auto w-full">
+        
+        <!-- ================= VIEW 1: 四维数据罗盘 ================= -->
+        <div id="view-compass" class="fade-in block space-y-6">
+            
+            <!-- Hero Card -->
+            <div class="bg-compass-header rounded-[2rem] p-8 md:p-12 relative overflow-hidden card-shadow border border-[#CCFF00]/40">
+                <div class="relative z-10 max-w-4xl">
+                    <div class="text-xs font-bold text-[#0047AB] uppercase tracking-wider mb-3">2027 SS 核心主题</div>
+                    <!-- 更新点：主题名称修改 -->
+                    <h1 class="text-4xl md:text-5xl font-tech font-bold text-[#1E293B] mb-4 tracking-tight">
+                        Playful Industrial (玩味工业)
+                    </h1>
+                    <p class="text-[#1E293B]/80 text-lg mb-8 leading-relaxed max-w-2xl">
+                        机能美学与情绪色彩的双重奏。行业正处于“硬核功能软装化”转型期，消费者不再单纯为参数买单，而是为“场景切换”和“情绪价值”付费。
+                    </p>
+                    <div class="flex flex-wrap gap-3">
+                        <span class="bg-white px-4 py-2 rounded-full text-xs font-semibold text-[#0047AB] shadow-sm border border-[#0047AB]/20 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-[#0047AB]"></span> X轴: 模块化设计
+                        </span>
+                        <span class="bg-white px-4 py-2 rounded-full text-xs font-semibold text-[#65A30D] shadow-sm border border-[#CCFF00]/60 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-[#CCFF00]"></span> Y轴: 高饱和视觉
+                        </span>
+                        <span class="bg-white px-4 py-2 rounded-full text-xs font-semibold text-gray-600 shadow-sm border border-gray-300 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-gray-400"></span> Z轴: 场景渗透
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- 装饰图形 -->
+                <div class="absolute right-0 top-1/2 transform -translate-y-1/2 translate-x-20 hidden lg:flex items-center justify-center opacity-40">
+                    <div class="w-80 h-80 rounded-full border-[2px] border-[#0047AB]/20 flex items-center justify-center">
+                        <div class="w-60 h-60 border-[20px] border-[#CCFF00]/20 rotate-45"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Card 1: Social Data -->
+                <div class="bg-white rounded-[1.5rem] p-8 border border-white card-shadow hover:shadow-lg transition duration-300">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-[#0047AB]/10 text-[#0047AB] flex items-center justify-center text-xl">
+                                <i class="fa-regular fa-comments"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-[#1E293B] text-lg">社交流行数据</h3>
+                                <p class="text-xs text-gray-500">2025 数据复盘</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-plus text-[#CCFF00]"></i>
+                    </div>
+                    <div class="bg-[#F8FAFC] rounded-2xl p-6 mb-4 border border-gray-100">
+                        <h4 class="font-bold text-[#0047AB] mb-2 text-lg">一衣多穿关注度 +145%</h4>
+                        <p class="text-sm text-gray-600 leading-relaxed mb-0">
+                            标题含有“一衣多穿”关键词的笔记，互动深度是普通单品的1.8倍。“拥有变身功能”本身就是一种性价比的心理暗示。
+                        </p>
+                    </div>
+                    <div class="flex gap-2 mt-4">
+                        <span class="bg-white border border-gray-200 text-[10px] px-2 py-1 rounded text-gray-600 font-medium">#冲锋衣改造</span>
+                        <span class="bg-white border border-gray-200 text-[10px] px-2 py-1 rounded text-gray-600 font-medium">#拆卸袖管</span>
+                    </div>
+                </div>
+
+                <!-- Card 2: Market Data -->
+                <div class="bg-white rounded-[1.5rem] p-8 border border-white card-shadow hover:shadow-lg transition duration-300">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-[#CCFF00]/30 text-[#65A30D] flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-chart-line"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-[#1E293B] text-lg">市场表现数据</h3>
+                                <p class="text-xs text-gray-500">销售增长点</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-plus text-[#CCFF00]"></i>
+                    </div>
+                    <div class="bg-[#F8FAFC] rounded-2xl p-6 mb-4 border border-gray-100">
+                        <h4 class="font-bold text-[#65A30D] mb-2 text-lg">高饱和色系点击率 Top 1</h4>
+                        <p class="text-sm text-gray-600 leading-relaxed mb-0">
+                            数字酸橙(#CCFF00)在4月-8月全周期霸榜，尤其在夜跑、飞盘场景。高饱和视觉成为点击率核心驱动。
+                        </p>
+                    </div>
+                    <div class="flex gap-2 mt-4">
+                        <span class="bg-white border border-[#CCFF00] text-[10px] px-2 py-1 rounded text-[#65A30D] font-medium">数字酸橙</span>
+                        <span class="bg-white border border-[#CCFF00] text-[10px] px-2 py-1 rounded text-[#65A30D] font-medium">超强粉红</span>
+                    </div>
+                </div>
+
+                <!-- Card 3: Psychology -->
+                <div class="bg-white rounded-[1.5rem] p-8 border border-white card-shadow hover:shadow-lg transition duration-300">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-gray-100 text-gray-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-brain"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-[#1E293B] text-lg">消费心理洞察</h3>
+                                <p class="text-xs text-gray-500">为什么购买？</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-plus text-[#0047AB]"></i>
+                    </div>
+                    <div class="bg-[#F8FAFC] rounded-2xl p-6 mb-4 border border-gray-100">
+                        <h4 class="font-bold text-[#1E293B] mb-2 text-lg">性价比 & 视觉代偿</h4>
+                        <p class="text-sm text-gray-600 leading-relaxed mb-0">
+                            “消费降级”促使模块化成为刚需（一件顶两件），“口红效应”推动了对鲜艳色彩的追逐。
+                        </p>
+                    </div>
+                    <div class="flex gap-2 mt-4">
+                        <span class="bg-white border border-gray-200 text-[10px] px-2 py-1 rounded text-gray-500 font-medium">功能可视化</span>
+                    </div>
+                </div>
+
+                <!-- Card 4: Culture -->
+                <div class="bg-white rounded-[1.5rem] p-8 border border-white card-shadow hover:shadow-lg transition duration-300">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-500 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-globe"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-[#1E293B] text-lg">宏观文化驱动</h3>
+                                <p class="text-xs text-gray-500">生活方式演变</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-plus text-[#CCFF00]"></i>
+                    </div>
+                    <div class="bg-[#F8FAFC] rounded-2xl p-6 mb-4 border border-gray-100">
+                        <h4 class="font-bold text-blue-600 mb-2 text-lg">Gorpcore 泛大众化</h4>
+                        <p class="text-sm text-gray-600 leading-relaxed mb-0">
+                            户外机能风已完成从核心圈层向泛大众人群的渗透。用户需要“一秒变身”的场景切换能力。
+                        </p>
+                    </div>
+                    <div class="flex gap-2 mt-4">
+                        <span class="bg-white border border-blue-100 text-[10px] px-2 py-1 rounded text-blue-500 font-medium">场景渗透</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= VIEW 2: 深度报告 ================= -->
+        <div id="view-report" class="hidden fade-in space-y-8">
+            
+            <!-- Report Header -->
+            <div class="bg-report-header rounded-[2.5rem] p-12 md:p-16 text-center relative overflow-hidden">
+                <div class="absolute top-6 left-1/2 transform -translate-x-1/2">
+                    <span class="bg-[#CCFF00] text-[#1E293B] px-4 py-1.5 rounded-full text-xs font-bold shadow-md tracking-wide">2027 SS 深度洞察</span>
+                </div>
+                <h2 class="text-5xl md:text-6xl font-tech font-bold text-[#1E293B] mb-6 mt-8 leading-tight tracking-tight">
+                    从“硬核功能”<br><span class="text-[#0047AB]">到“软装生活”</span>
+                </h2>
+                <!-- 更新点：文案调整 -->
+                <p class="text-[#1E293B]/70 max-w-2xl mx-auto mb-10 text-lg font-medium">
+                    2027春夏运动趋势研究：机能美学与情绪色彩的双重奏
+                </p>
+                <div class="flex justify-center flex-wrap gap-4 md:gap-8 text-xs font-medium text-[#0047AB] uppercase tracking-widest font-tech">
+                    <span><i class="fa-regular fa-calendar mr-2"></i> SS 2027</span>
+                    <span><i class="fa-solid fa-cube mr-2"></i> Modular Design</span>
+                    <span><i class="fa-solid fa-palette mr-2"></i> High Saturation</span>
+                </div>
+            </div>
+
+            <!-- Summary Row -->
+            <div>
+                <div class="flex items-center gap-3 mb-6 pl-2">
+                    <div class="w-1.5 h-6 bg-[#CCFF00] rounded-full"></div>
+                    <h3 class="font-bold text-xl text-[#1E293B]">趋势全景摘要</h3>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+                    <div class="bg-white p-6 rounded-2xl border border-gray-100 card-shadow">
+                        <div class="text-xs text-gray-400 mb-2">趋势定性</div>
+                        <div class="font-bold text-[#1E293B] mb-1 text-lg">硬核软装化</div>
+                        <div class="text-xs text-gray-500">场景切换 / 情绪价值</div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-gray-100 card-shadow">
+                        <div class="text-xs text-gray-400 mb-2">核心色系</div>
+                        <div class="font-bold text-[#65A30D] text-lg mb-1">数字酸橙</div>
+                        <div class="text-xs text-gray-500">点击率 Top 1</div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-gray-100 card-shadow">
+                        <div class="text-xs text-gray-400 mb-2">高潜单品</div>
+                        <div class="font-bold text-[#0047AB] text-lg mb-1">分段速干裤</div>
+                        <div class="text-xs text-gray-500">占比 42%</div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-gray-100 card-shadow">
+                        <div class="text-xs text-gray-400 mb-2">增长热点</div>
+                        <div class="font-bold text-[#1E293B] text-lg mb-1">一衣多穿</div>
+                        <div class="text-xs text-gray-500">关注度 +145%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Market Trend (Timeline) -->
+            <div>
+                <div class="flex items-center gap-3 mb-6 pl-2">
+                    <div class="w-8 h-8 rounded-full bg-[#CCFF00]/20 text-[#65A30D] flex items-center justify-center">
+                        <i class="fa-solid fa-timeline text-sm"></i>
+                    </div>
+                    <h3 class="font-bold text-xl text-[#1E293B]">时间维度与节气场景分析 (双峰一谷)</h3>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Phase 1 -->
+                    <div class="bg-white p-6 rounded-[1.5rem] border-t-4 border-[#0047AB] card-shadow">
+                        <h4 class="font-bold text-lg mb-1 text-[#0047AB]">第一阶段：换季爆发</h4>
+                        <p class="text-xs text-gray-500 mb-4 font-bold">3月 - 4月 (露营季)</p>
+                        <p class="text-sm text-gray-600 leading-relaxed mb-4">
+                            气温乍暖还寒，解决温差痛点。“模块化马甲”成为销售主力，满足露营与通勤需求。
+                        </p>
+                        <div class="flex gap-2">
+                            <span class="text-[10px] bg-blue-50 text-blue-700 px-2 py-1 rounded">#拆卸袖管</span>
+                            <span class="text-[10px] bg-blue-50 text-blue-700 px-2 py-1 rounded">#春游穿搭</span>
+                        </div>
+                    </div>
+                    <!-- Phase 2 -->
+                    <div class="bg-white p-6 rounded-[1.5rem] border-t-4 border-[#CCFF00] card-shadow">
+                        <h4 class="font-bold text-lg mb-1 text-[#65A30D]">第二阶段：功能分化</h4>
+                        <p class="text-xs text-gray-500 mb-4 font-bold">5月 - 6月 (夏日低谷)</p>
+                        <p class="text-sm text-gray-600 leading-relaxed mb-4">
+                            机能风轻量化，高饱和色系霸屏。“可拆卸速干裙裤”逆势上扬，满足玩水溯溪场景。
+                        </p>
+                        <div class="flex gap-2">
+                            <span class="text-[10px] bg-[#F7FEE7] text-[#65A30D] px-2 py-1 rounded">#荧光绿</span>
+                            <span class="text-[10px] bg-[#F7FEE7] text-[#65A30D] px-2 py-1 rounded">#防晒机能</span>
+                        </div>
+                    </div>
+                    <!-- Phase 3 -->
+                    <div class="bg-white p-6 rounded-[1.5rem] border-t-4 border-gray-800 card-shadow">
+                        <h4 class="font-bold text-lg mb-1 text-gray-800">第三阶段：夜跑复苏</h4>
+                        <p class="text-xs text-gray-500 mb-4 font-bold">7月 - 8月 (换季前测)</p>
+                        <p class="text-sm text-gray-600 leading-relaxed mb-4">
+                            避暑催生夜间经济。赛博朋克色+反光材质带动夜跑装备。“三合一”概念激增22%。
+                        </p>
+                        <div class="flex gap-2">
+                            <span class="text-[10px] bg-gray-100 text-gray-600 px-2 py-1 rounded">#夜跑反光</span>
+                            <span class="text-[10px] bg-gray-100 text-gray-600 px-2 py-1 rounded">#早秋备货</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Personas -->
+            <div>
+                <div class="flex items-center gap-3 mb-6 pl-2">
+                    <div class="w-8 h-8 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center">
+                        <i class="fa-solid fa-user-tag text-sm"></i>
+                    </div>
+                    <h3 class="font-bold text-xl text-[#1E293B]">消费者画像：22-30岁女性</h3>
+                </div>
+
+                <div class="bg-white p-8 rounded-[1.5rem] card-shadow border border-gray-100 flex flex-col md:flex-row gap-8">
+                    <div class="md:w-1/3 border-r border-gray-100 pr-4">
+                        <h4 class="text-2xl font-tech font-bold text-[#0047AB] mb-2">互联网/创意产业</h4>
+                        <span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">一二线城市主力军</span>
+                        <div class="mt-6 space-y-2">
+                            <span class="block text-sm font-medium">#显瘦/酷飒</span>
+                            <span class="block text-sm font-medium">#科技感/方便</span>
+                            <span class="block text-sm font-medium">#出片率至上</span>
+                        </div>
+                    </div>
+                    <div class="md:w-2/3">
+                        <h5 class="font-bold text-[#1E293B] mb-4">舆情红黑榜 (NLP情感分析)</h5>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-[#F0FDF4] p-4 rounded-xl border border-green-100">
+                                <span class="text-green-700 font-bold text-sm block mb-1"><i class="fa-solid fa-thumbs-up mr-1"></i> 红榜 (好评)</span>
+                                <p class="text-xs text-gray-600">版型修饰身材是第一生产力；磁吸扣带来的现代科技感。</p>
+                            </div>
+                            <div class="bg-[#FEF2F2] p-4 rounded-xl border border-red-100">
+                                <span class="text-red-600 font-bold text-sm block mb-1"><i class="fa-solid fa-thumbs-down mr-1"></i> 黑榜 (避坑)</span>
+                                <p class="text-xs text-gray-600">复杂难用的绳扣系统（拆了装不回）；面料质感差像“环卫服”。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Strategy -->
+            <div>
+                <div class="flex items-center gap-3 mb-6 pl-2">
+                    <div class="w-8 h-8 rounded-full bg-[#0047AB]/10 text-[#0047AB] flex items-center justify-center">
+                        <i class="fa-solid fa-lightbulb text-sm"></i>
+                    </div>
+                    <h3 class="font-bold text-xl text-[#1E293B]">市场策略建议</h3>
+                </div>
+
+                <div class="bg-white rounded-[1.5rem] p-8 card-shadow border border-gray-100">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div>
+                            <div class="text-[#0047AB] font-bold text-sm mb-2">产品端：做减法</div>
+                            <p class="text-xs text-gray-600 leading-relaxed">放弃复杂绑带，全面普及<span class="font-bold">FIDLOCK磁吸扣</span>。面料增加肌理（起皱/格纹）降低廉价感。</p>
+                        </div>
+                        <div>
+                            <div class="text-[#65A30D] font-bold text-sm mb-2">价格锚点</div>
+                            <p class="text-xs text-gray-600 leading-relaxed">大众市场(¥200-400)主打“平替与实用”；进阶市场(¥800-1200)需具备<span class="font-bold">Gore-Tex</span>背书。</p>
+                        </div>
+                        <div>
+                            <div class="text-gray-800 font-bold text-sm mb-2">内容端：反差制造</div>
+                            <p class="text-xs text-gray-600 leading-relaxed">利用高饱和单品在水泥灰背景制造反差。短视频展示<span class="font-bold">“模块化拆解过程”</span>互动率高。</p>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Dark Card -->
+                    <div class="mt-8 bg-[#111827] rounded-xl p-6 md:p-8 text-white relative overflow-hidden">
+                        <div class="absolute right-0 top-0 w-48 h-48 bg-[#0047AB] rounded-full filter blur-[60px] opacity-40"></div>
+                        <div class="flex items-start gap-5 relative z-10">
+                            <div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-gem text-[#CCFF00] text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg mb-2 text-white">蓝海机会：模块化通勤装备</h4>
+                                <p class="text-sm text-gray-400 leading-relaxed max-w-2xl">
+                                    "Morning Commute (长裤) -> Weekend Hiking (短裤)"。拥有变身功能本身就是一种性价比的心理暗示。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Summary -->
+            <div class="bg-gradient-to-r from-gray-100 to-[#CCFF00]/10 rounded-[2rem] p-10 md:p-14 text-center">
+                <h2 class="text-2xl font-tech font-bold text-[#1E293B] mb-4">总结：技术是底色，情绪是显学</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto mb-8 leading-relaxed">
+                    简化交互，提升色彩质感，让装备成为用户的情绪表达出口。硬核功能必须完成“软装化”转型。
+                </p>
+                <!-- 修复：添加 onclick -->
+                <button onclick="exportPDF()" class="bg-[#0047AB] text-white px-8 py-3 rounded-full font-bold shadow-sm hover:bg-blue-800 transition flex items-center gap-2 mx-auto cursor-pointer active:scale-95">
+                    <i class="fa-regular fa-calendar-check"></i> 锁定 Q2-Q3 订货窗口
+                </button>
+            </div>
+
+        </div>
+
+    </main>
+
+    <script>
+        function switchTab(view) {
+            const compassView = document.getElementById('view-compass');
+            const reportView = document.getElementById('view-report');
+            const btnCompass = document.getElementById('btn-compass');
+            const btnReport = document.getElementById('btn-report');
+
+            if (view === 'compass') {
+                compassView.classList.remove('hidden');
+                reportView.classList.add('hidden');
+                btnCompass.className = 'tab-active px-6 py-1.5 rounded-md text-sm transition-all duration-200';
+                btnReport.className = 'tab-inactive px-6 py-1.5 rounded-md text-sm transition-all duration-200';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                compassView.classList.add('hidden');
+                reportView.classList.remove('hidden');
+                btnCompass.className = 'tab-inactive px-6 py-1.5 rounded-md text-sm transition-all duration-200';
+                btnReport.className = 'tab-active px-6 py-1.5 rounded-md text-sm transition-all duration-200';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // 导出 PDF 函数
+        function exportPDF() {
+            window.print();
+        }
+    </script>
+</body>
+</html>

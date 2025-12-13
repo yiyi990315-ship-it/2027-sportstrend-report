@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2027 SS 复古新译趋势罗盘</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Archivo+Black&display=swap" rel="stylesheet">
+
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #F8FAFC; /* 冷灰背景 */
+            color: #1E293B;
+        }
+        
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        
+        /* 配色定义：Blokecore (Klein Blue & Acid Green) */
+        .bg-compass-header { background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%); }
+        .bg-report-header { background: linear-gradient(180deg, #EFF6FF 0%, #F8FAFC 100%); }
+        
+        /* 动画 */
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Tab 样式 - 克莱因蓝 */
+        .tab-active { background-color: white; color: #002FA7; box-shadow: 0 2px 4px rgba(0, 47, 167, 0.1); font-weight: 600; border: 1px solid #BFDBFE; }
+        .tab-inactive { color: #94A3B8; background-color: transparent; }
+        .tab-inactive:hover { color: #002FA7; }
+
+        /* 标题字体 */
+        .font-display { font-family: 'Archivo Black', sans-serif; }
+        
+        /* 卡片柔和阴影 */
+        .card-shadow { box-shadow: 0 4px 20px -2px rgba(30, 58, 138, 0.06); }
+
+        /* =========================================
+           🖨️ 打印/导出 PDF 专用样式设置
+           ========================================= */
+        @media print {
+            body {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                background-color: #F8FAFC !important;
+            }
+            nav, button, .no-print { display: none !important; }
+            @page { margin: 0.5cm; size: A4 portrait; }
+            .card-shadow { box-shadow: none !important; border: 1px solid #eee !important; }
+            main { padding: 0 !important; }
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- 顶部导航栏 -->
+    <nav class="sticky top-0 z-50 bg-[#F8FAFC]/90 backdrop-blur-md border-b border-blue-100">
+        <div class="max-w-[1400px] mx-auto px-6 h-16 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-[#002FA7] text-white w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shadow-sm">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+                <span class="font-bold text-gray-800 tracking-tight">趋势数据罗盘</span>
+            </div>
+            
+            <div class="flex bg-white/50 p-1 rounded-lg border border-blue-100">
+                <button onclick="switchTab('compass')" id="btn-compass" class="tab-active px-6 py-1.5 rounded-md text-sm transition-all duration-200">
+                    数据罗盘
+                </button>
+                <button onclick="switchTab('report')" id="btn-report" class="tab-inactive px-6 py-1.5 rounded-md text-sm transition-all duration-200">
+                    深度报告
+                </button>
+            </div>
+
+            <!-- 修复：添加 onclick -->
+            <button onclick="exportPDF()" class="bg-[#002FA7] hover:bg-blue-800 text-white px-5 py-2 rounded-lg text-sm font-medium transition shadow-sm flex items-center gap-2 cursor-pointer active:scale-95">
+                <i class="fa-solid fa-file-pdf"></i> 导出报告
+            </button>
+        </div>
+    </nav>
+
+    <!-- 页面容器 -->
+    <main class="flex-grow p-6 md:p-8 max-w-[1400px] mx-auto w-full">
+        
+        <!-- ================= VIEW 1: 四维数据罗盘 ================= -->
+        <div id="view-compass" class="fade-in block space-y-6">
+            
+            <!-- Hero Card -->
+            <div class="bg-compass-header rounded-[2rem] p-8 md:p-12 relative overflow-hidden card-shadow border border-blue-100">
+                <div class="relative z-10 max-w-4xl">
+                    <div class="text-xs font-bold text-[#002FA7] uppercase tracking-wider mb-3">当前趋势主题</div>
+                    <h1 class="text-4xl md:text-5xl font-display font-bold text-gray-900 mb-4 tracking-tight">
+                        Blokecore & Retro (复古新译)
+                    </h1>
+                    <p class="text-gray-600 text-lg mb-8 leading-relaxed max-w-2xl">
+                        2027春夏核心预测：一场从亚文化到大众范式的运动革命。基于2025年市场数据验证，时尚属性首次超越功能性。
+                    </p>
+                    <div class="flex flex-wrap gap-3">
+                        <span class="bg-white px-4 py-2 rounded-full text-xs font-semibold text-[#002FA7] shadow-sm border border-blue-200 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-[#002FA7]"></span> X轴: 身份认同
+                        </span>
+                        <span class="bg-white px-4 py-2 rounded-full text-xs font-semibold text-[#D92525] shadow-sm border border-red-200 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-[#D92525]"></span> Y轴: 街头/通勤
+                        </span>
+                        <span class="bg-white px-4 py-2 rounded-full text-xs font-semibold text-[#65A30D] shadow-sm border border-[#CCFF00] flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-[#CCFF00]"></span> Z轴: 撞色/复古
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- 装饰图形 -->
+                <div class="absolute right-0 top-1/2 transform -translate-y-1/2 translate-x-20 hidden lg:flex items-center justify-center opacity-60">
+                    <div class="w-80 h-80 rounded-full bg-gradient-to-br from-blue-100 to-transparent border border-white shadow-xl flex items-center justify-center blur-sm">
+                        <div class="text-center">
+                            <div class="text-xs text-gray-400 font-bold uppercase tracking-widest mb-1">DATA</div>
+                            <div class="text-2xl font-bold text-[#002FA7]">COMPASS</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Card 1: Social Data -->
+                <div class="bg-white rounded-[1.5rem] p-8 border border-white card-shadow hover:shadow-lg transition duration-300">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-[#002FA7] flex items-center justify-center text-xl">
+                                <i class="fa-regular fa-comments"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-gray-900 text-lg">社交流行数据 (2025)</h3>
+                                <p class="text-xs text-gray-500">当前讨论热度</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-plus text-[#CCFF00]"></i>
+                    </div>
+                    <div class="bg-blue-50/50 rounded-2xl p-6 mb-4 border border-blue-50">
+                        <h4 class="font-bold text-[#002FA7] mb-2 text-lg">话题热度：+138%</h4>
+                        <p class="text-sm text-gray-600 leading-relaxed mb-0">
+                            #Blokecore 话题在2025年从亚文化转为大众范式。女性用户对“球衣”的搜索量激增，修身短款（Baby Tee）成为核心增长点。
+                        </p>
+                    </div>
+                    <div class="flex gap-2 mt-4">
+                        <span class="bg-white border border-blue-100 text-[10px] px-2 py-1 rounded text-[#002FA7] font-medium">小红书指数</span>
+                        <span class="bg-white border border-blue-100 text-[10px] px-2 py-1 rounded text-[#002FA7] font-medium">抖音热榜</span>
+                    </div>
+                </div>
+
+                <!-- Card 2: Market Data -->
+                <div class="bg-white rounded-[1.5rem] p-8 border border-white card-shadow hover:shadow-lg transition duration-300">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-[#CCFF00]/30 text-[#65A30D] flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-arrow-trend-up"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-gray-900 text-lg">市场表现数据 (2025)</h3>
+                                <p class="text-xs text-gray-500">当前购买趋势</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-plus text-[#CCFF00]"></i>
+                    </div>
+                    <div class="bg-[#F7FEE7] rounded-2xl p-6 mb-4 border border-[#ECFCCB]">
+                        <h4 class="font-bold text-[#65A30D] mb-2 text-lg">薄底鞋 (T-Toe) 彻底爆发</h4>
+                        <p class="text-sm text-gray-600 leading-relaxed mb-0">
+                            Samba/Gazelle 类鞋型在2025年彻底取代厚底老爹鞋。搜索指数同比2024增长高达 590%。
+                        </p>
+                    </div>
+                    <div class="flex gap-2 mt-4">
+                        <span class="bg-white border border-[#CCFF00] text-[10px] px-2 py-1 rounded text-[#65A30D] font-medium">天猫销售额</span>
+                    </div>
+                </div>
+
+                <!-- Card 3: Psychology -->
+                <div class="bg-white rounded-[1.5rem] p-8 border border-white card-shadow hover:shadow-lg transition duration-300">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-red-50 text-[#D92525] flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-brain"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-gray-900 text-lg">消费心理数据</h3>
+                                <p class="text-xs text-gray-500">人们为什么购买？</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-plus text-[#D92525]"></i>
+                    </div>
+                    <div class="bg-red-50/50 rounded-2xl p-6 mb-4 border border-red-50">
+                        <h4 class="font-bold text-[#D92525] mb-2 text-lg">Kidult (成人稚气) & 归属感</h4>
+                        <p class="text-sm text-gray-600 leading-relaxed mb-0">
+                            Z世代通过穿着“美式复古校服”对抗成人规则。即便不看球，也通过球衣寻找一种“轻松、热血”的社群归属。
+                        </p>
+                    </div>
+                    <div class="flex gap-2 mt-4">
+                        <span class="bg-white border border-red-100 text-[10px] px-2 py-1 rounded text-[#D92525] font-medium">消费者调研</span>
+                    </div>
+                </div>
+
+                <!-- Card 4: Culture -->
+                <div class="bg-white rounded-[1.5rem] p-8 border border-white card-shadow hover:shadow-lg transition duration-300">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-globe"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-gray-900 text-lg">宏观文化数据</h3>
+                                <p class="text-xs text-gray-500">大环境发生了什么？</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-plus text-[#CCFF00]"></i>
+                    </div>
+                    <div class="bg-orange-50/50 rounded-2xl p-6 mb-4 border border-orange-50">
+                        <h4 class="font-bold text-orange-600 mb-2 text-lg">Y2K与年代剧效应</h4>
+                        <p class="text-sm text-gray-600 leading-relaxed mb-0">
+                            《繁花》长尾效应带来的90s审美，叠加NewJeans等韩流输出的Y2K运动美学，强化了复古运动风的社会基础。
+                        </p>
+                    </div>
+                    <div class="flex gap-2 mt-4">
+                        <span class="bg-white border border-orange-100 text-[10px] px-2 py-1 rounded text-orange-600 font-medium">社会观察</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= VIEW 2: 深度报告 (The Report) ================= -->
+        <div id="view-report" class="hidden fade-in space-y-8">
+            
+            <!-- Report Header -->
+            <div class="bg-report-header rounded-[2.5rem] p-12 md:p-16 text-center relative overflow-hidden">
+                <div class="absolute top-6 left-1/2 transform -translate-x-1/2">
+                    <span class="bg-[#002FA7] text-white px-4 py-1.5 rounded-full text-xs font-bold shadow-md tracking-wide">2027 SS 深度洞察</span>
+                </div>
+                <h2 class="text-5xl md:text-6xl font-display font-bold text-gray-900 mb-6 mt-8 leading-tight tracking-tight">
+                    从“亚文化”<br><span class="text-[#D92525]">到“大众范式”</span>
+                </h2>
+                <p class="text-gray-500 max-w-2xl mx-auto mb-10 text-lg font-medium">
+                    2027春夏 Blokecore 复古运动装趋势洞察报告：基于2025年市场数据的推演
+                </p>
+                <div class="flex justify-center flex-wrap gap-4 md:gap-8 text-xs font-medium text-[#002FA7] uppercase tracking-widest">
+                    <span><i class="fa-regular fa-calendar mr-2"></i> SS 2027</span>
+                    <span><i class="fa-solid fa-shirt mr-2"></i> Blokecore</span>
+                    <span><i class="fa-solid fa-chart-line mr-2"></i> 2025 Data</span>
+                </div>
+            </div>
+
+            <!-- Summary Row -->
+            <div>
+                <div class="flex items-center gap-3 mb-6 pl-2">
+                    <div class="w-1.5 h-6 bg-[#002FA7] rounded-full"></div>
+                    <h3 class="font-bold text-xl text-gray-900">趋势全景摘要</h3>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+                    <div class="bg-white p-6 rounded-2xl border border-white card-shadow">
+                        <div class="text-xs text-gray-400 mb-2">风格定义</div>
+                        <div class="font-bold text-gray-900 mb-1 text-lg">Blokecore</div>
+                        <div class="text-xs text-gray-500">球衣通勤 / 少年感</div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-white card-shadow">
+                        <div class="text-xs text-gray-400 mb-2">2025热度</div>
+                        <div class="font-bold text-[#D92525] text-2xl mb-1">+138%</div>
+                        <div class="text-xs text-gray-500">同比2024搜索量</div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-white card-shadow">
+                        <div class="text-xs text-gray-400 mb-2">消费动机</div>
+                        <div class="font-bold text-gray-900 mb-1 text-lg">身份认同</div>
+                        <div class="text-xs text-gray-500">对抗主流 / 社群归属</div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-white card-shadow">
+                        <div class="text-xs text-gray-400 mb-2">高潜单品</div>
+                        <div class="font-bold text-[#002FA7] text-lg mb-1">Baby Tee</div>
+                        <div class="text-xs text-gray-500">T头鞋 / 尼龙短裤</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Market Trend (Timeline) -->
+            <div>
+                <div class="flex items-center gap-3 mb-6 pl-2">
+                    <div class="w-8 h-8 rounded-full bg-blue-100 text-[#002FA7] flex items-center justify-center">
+                        <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                    </div>
+                    <h3 class="font-bold text-xl text-gray-900">市场趋势：2025数据复盘与验证</h3>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Left: Spring -->
+                    <div class="bg-white p-8 rounded-[1.5rem] border-l-4 border-[#002FA7] shadow-sm relative overflow-hidden">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="w-2 h-6 bg-[#002FA7] rounded-full"></span>
+                            <h4 class="font-bold text-lg">春季铺垫 (2025年3月-5月)</h4>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-6 leading-relaxed">受户外音乐节驱动，女性用户对球衣的搜索量激增。修身Baby Tee与T头鞋成为“踏青/音乐节”标配。</p>
+                        <div class="bg-blue-50 p-5 rounded-2xl">
+                            <div class="text-xs text-blue-700 font-bold mb-1">#复古球衣</div>
+                            <div class="text-3xl font-bold text-[#002FA7] mb-1 tracking-tight">搜索量 +138%</div>
+                            <div class="text-[10px] text-blue-600 font-medium">同比2024年提升，修身剪裁关注度高</div>
+                        </div>
+                    </div>
+                    <!-- Right: Summer -->
+                    <div class="bg-white p-8 rounded-[1.5rem] border-l-4 border-[#65A30D] shadow-sm relative overflow-hidden">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="w-2 h-6 bg-[#CCFF00] rounded-full"></span>
+                            <h4 class="font-bold text-lg">盛夏爆发 (2025年6月-9月)</h4>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-6 leading-relaxed">透气网眼球衣与尼龙短裤成为核心。酸性色系视觉降温，“Office Jersey”成为酷暑通勤的典型单品。</p>
+                        <div class="bg-[#F7FEE7] p-5 rounded-2xl">
+                            <div class="text-xs text-[#65A30D] font-bold mb-1">酸性绿 (Acid Green)</div>
+                            <div class="text-3xl font-bold text-[#65A30D] mb-1 tracking-tight">搜索量 22x</div>
+                            <div class="text-[10px] text-[#65A30D] font-medium">同比2024年飙升，视觉降温需求爆发</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Personas -->
+            <div>
+                <div class="flex items-center gap-3 mb-6 pl-2">
+                    <div class="w-8 h-8 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center">
+                        <i class="fa-solid fa-user-group text-sm"></i>
+                    </div>
+                    <h3 class="font-bold text-xl text-gray-900">消费者画像与行为洞察</h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Gen Z -->
+                    <div class="bg-white p-8 rounded-[1.5rem] border-t-4 border-[#CCFF00] shadow-sm">
+                        <div class="flex justify-between items-center mb-6">
+                            <h4 class="font-bold text-xl text-gray-900">Gen Z (95后/00后)</h4>
+                            <span class="bg-[#F7FEE7] text-[#65A30D] text-[10px] font-bold px-3 py-1 rounded-full">身份认同</span>
+                        </div>
+                        <ul class="space-y-5">
+                            <li class="flex gap-4">
+                                <span class="w-6 h-6 rounded bg-[#F7FEE7] text-[#65A30D] flex items-center justify-center text-xs font-bold shrink-0">1</span>
+                                <p class="text-sm text-gray-600 leading-relaxed"><span class="font-bold text-gray-900">潜意识对抗：</span>穿上美式复古校服，对抗成人世界的严肃规则，寻求心理松弛。</p>
+                            </li>
+                            <li class="flex gap-4">
+                                <span class="w-6 h-6 rounded bg-[#F7FEE7] text-[#65A30D] flex items-center justify-center text-xs font-bold shrink-0">2</span>
+                                <p class="text-sm text-gray-600 leading-relaxed"><span class="font-bold text-gray-900">社交货币：</span>购买联名款是为了展示品味，社交媒体成片率至关重要。</p>
+                            </li>
+                        </ul>
+                    </div>
+                    <!-- Gen X -->
+                    <div class="bg-white p-8 rounded-[1.5rem] border-t-4 border-[#002FA7] shadow-sm">
+                        <div class="flex justify-between items-center mb-6">
+                            <h4 class="font-bold text-xl text-gray-900">Gen X (70后/80后)</h4>
+                            <span class="bg-blue-50 text-[#002FA7] text-[10px] font-bold px-3 py-1 rounded-full">真·怀旧</span>
+                        </div>
+                        <ul class="space-y-5">
+                            <li class="flex gap-4">
+                                <span class="w-6 h-6 rounded bg-blue-50 text-[#002FA7] flex items-center justify-center text-xs font-bold shrink-0">1</span>
+                                <p class="text-sm text-gray-600 leading-relaxed"><span class="font-bold text-gray-900">记忆滤镜：</span>对Kappa、Umbro有真实记忆，相比Logo，更看重实穿性。</p>
+                            </li>
+                            <li class="flex gap-4">
+                                <span class="w-6 h-6 rounded bg-blue-50 text-[#002FA7] flex items-center justify-center text-xs font-bold shrink-0">2</span>
+                                <p class="text-sm text-gray-600 leading-relaxed"><span class="font-bold text-gray-900">质感优先：</span>拒绝廉价Cosplay感，愿意为丝光棉等优质面料买单。</p>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Strategy -->
+            <div>
+                <div class="flex items-center gap-3 mb-6 pl-2">
+                    <div class="w-8 h-8 rounded-full bg-orange-100 text-orange-500 flex items-center justify-center">
+                        <i class="fa-regular fa-lightbulb text-sm"></i>
+                    </div>
+                    <h3 class="font-bold text-xl text-gray-900">2027春夏 设计与营销策略建议</h3>
+                </div>
+
+                <div class="bg-white rounded-[1.5rem] p-8 shadow-sm border border-white card-shadow">
+                    <div class="mb-8">
+                        <h4 class="font-bold text-gray-900 border-l-4 border-orange-400 pl-3 mb-6">产品设计差异化路径</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                            <div>
+                                <div class="text-orange-500 font-bold text-sm mb-2">版型策略</div>
+                                <p class="text-xs text-gray-600 leading-relaxed">基于2025搜索数据，重点开发Baby Tee。透气网眼与速干尼龙是夏季核心材质。</p>
+                            </div>
+                            <div>
+                                <div class="text-orange-500 font-bold text-sm mb-2">面料升级</div>
+                                <p class="text-xs text-gray-600 leading-relaxed">使用丝光棉或美利奴羊毛混纺，解决传统球衣“廉价感”痛点，切入通勤市场。</p>
+                            </div>
+                            <div>
+                                <div class="text-orange-500 font-bold text-sm mb-2">色彩企划</div>
+                                <p class="text-xs text-gray-600 leading-relaxed">布局酸性绿与绝绝紫，同时保留复古红/藏蓝/克莱因蓝的经典拼色组合。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Dark Card -->
+                    <div class="bg-[#111827] rounded-xl p-6 md:p-8 text-white relative overflow-hidden">
+                        <div class="absolute right-0 top-0 w-48 h-48 bg-[#002FA7] rounded-full filter blur-[60px] opacity-40"></div>
+                        <div class="flex items-start gap-5 relative z-10">
+                            <div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-gem text-[#CCFF00] text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg mb-2 text-white">竞争蓝海：Commuter Retro (通勤轻复古)</h4>
+                                <p class="text-sm text-gray-300 leading-relaxed max-w-2xl">
+                                    基于2025年数据洞察，市场两极分化，缺乏高品质复古单品。品牌应瞄准“精致白领通勤”需求，填补这一高客单价空白。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Summary -->
+            <div class="bg-gradient-to-r from-blue-50 to-gray-50 rounded-[2rem] p-10 md:p-14 text-center">
+                <h2 class="text-2xl font-display font-bold text-gray-900 mb-4">总结：自信表达的“复古新译”</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto mb-8 leading-relaxed">
+                    基于2025年的市场验证，2027年的Blokecore趋势将持续深化。这不仅仅是怀旧，更是一种对主流审美的反叛与重构。
+                </p>
+                <!-- 修复：添加 onclick -->
+                <button onclick="exportPDF()" class="bg-[#002FA7] text-white px-8 py-3 rounded-full font-bold shadow-sm hover:bg-blue-800 transition flex items-center gap-2 mx-auto cursor-pointer active:scale-95">
+                    <i class="fa-regular fa-calendar-check"></i> 锁定 SS 2027 订货窗口
+                </button>
+            </div>
+
+        </div>
+
+    </main>
+
+    <script>
+        function switchTab(view) {
+            const compassView = document.getElementById('view-compass');
+            const reportView = document.getElementById('view-report');
+            const btnCompass = document.getElementById('btn-compass');
+            const btnReport = document.getElementById('btn-report');
+
+            if (view === 'compass') {
+                compassView.classList.remove('hidden');
+                reportView.classList.add('hidden');
+                btnCompass.className = 'tab-active px-6 py-1.5 rounded-md text-sm transition-all duration-200';
+                btnReport.className = 'tab-inactive px-6 py-1.5 rounded-md text-sm transition-all duration-200';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                compassView.classList.add('hidden');
+                reportView.classList.remove('hidden');
+                btnCompass.className = 'tab-inactive px-6 py-1.5 rounded-md text-sm transition-all duration-200';
+                btnReport.className = 'tab-active px-6 py-1.5 rounded-md text-sm transition-all duration-200';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // 导出 PDF 函数
+        function exportPDF() {
+            window.print();
+        }
+    </script>
+</body>
+</html>
